@@ -16,6 +16,7 @@ interface CartItem extends Food {
 export default function Dashboard() {
   const navigate = useNavigate();
   const user = authService.getUser();
+  const userId = authService.getNumericUserId();
 
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [showCheckout, setShowCheckout] = useState(false);
@@ -126,12 +127,22 @@ export default function Dashboard() {
               items={cartItems}
               onUpdateQuantity={handleUpdateQuantity}
               onRemoveItem={handleRemoveItem}
-              onCheckout={() => setShowCheckout(true)}
+              onCheckout={() => {
+                if (!userId) {
+                  authService.logout();
+                  navigate("/login");
+                  return;
+                }
+
+                setShowCheckout(true);
+              }}
             />
 
-            <div className="notifications-section">
-              <Notifications userId={user.id} autoRefresh={true} />
-            </div>
+            {userId && (
+              <div className="notifications-section">
+                <Notifications userId={userId} autoRefresh={true} />
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -139,6 +150,7 @@ export default function Dashboard() {
       {showCheckout && (
         <Checkout
           items={cartItems}
+          userId={userId ?? 0}
           onSuccess={handleCheckoutSuccess}
           onCancel={() => setShowCheckout(false)}
         />

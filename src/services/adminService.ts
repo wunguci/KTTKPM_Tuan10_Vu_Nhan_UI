@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios from "./httpClient";
 
 const API_URL = "http://localhost:8081/api/users/admin";
 
@@ -20,10 +20,6 @@ interface CreateUserRequest {
 interface UpdateUserRequest {
   email?: string;
   newPassword?: string;
-}
-
-interface ChangeRoleRequest {
-  role: string;
 }
 
 const getAuthHeader = () => {

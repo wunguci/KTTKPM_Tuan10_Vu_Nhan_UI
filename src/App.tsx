@@ -4,6 +4,7 @@ import {
   Route,
   Navigate,
 } from "react-router-dom";
+import type { ReactNode } from "react";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
@@ -12,11 +13,11 @@ import { AdminRoute } from "./components/AdminRoute";
 import authService from "./services/authService";
 import "./App.css";
 
-function PrivateRoute({ children }: { children: JSX.Element }) {
+function PrivateRoute({ children }: { children: ReactNode }) {
   return authService.isAuthenticated() ? children : <Navigate to="/login" />;
 }
 
-function AuthRoute({ children }: { children: JSX.Element }) {
+function AuthRoute({ children }: { children: ReactNode }) {
   return !authService.isAuthenticated() ? (
     children
   ) : (

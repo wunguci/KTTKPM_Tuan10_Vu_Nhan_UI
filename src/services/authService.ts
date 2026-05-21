@@ -1,4 +1,5 @@
-import axios from "axios";
+import type { AxiosResponse } from "axios";
+import axios from "./httpClient";
 
 const API_BASE_URL = "http://localhost:8081/api/users";
 
@@ -17,7 +18,7 @@ export interface RegisterRequest {
 export interface AuthResponse {
   token: string;
   user: {
-    id: number;
+    id: number | string;
     username: string;
     email: string;
     role: string;
@@ -28,7 +29,7 @@ export interface AuthResponse {
 }
 
 class AuthService {
-  login(credentials: LoginRequest): Promise<AuthResponse> {
+  login(credentials: LoginRequest): Promise<AxiosResponse<AuthResponse>> {
     return axios.post(`${API_BASE_URL}/login`, credentials, {
       headers: {
         "Content-Type": "application/json",
@@ -36,7 +37,7 @@ class AuthService {
     });
   }
 
-  register(data: RegisterRequest): Promise<AuthResponse> {
+  register(data: RegisterRequest): Promise<AxiosResponse<AuthResponse>> {
     return axios.post(`${API_BASE_URL}/register`, data, {
       headers: {
         "Content-Type": "application/json",
@@ -60,6 +61,13 @@ class AuthService {
   getUser(): any {
     const user = localStorage.getItem("user");
     return user ? JSON.parse(user) : null;
+  }
+
+  getNumericUserId(): number | null {
+    const user = this.getUser();
+    const userId = Number(user?.id);
+
+    return Number.isInteger(userId) && userId > 0 ? userId : null;
   }
 
   setToken(token: string): void {

@@ -1,4 +1,5 @@
-import axios from "axios";
+import type { AxiosResponse } from "axios";
+import axios from "./httpClient";
 
 const API_BASE_URL = "http://localhost:8083/api/orders";
 
@@ -29,8 +30,10 @@ export interface OrderResponse {
   updatedAt?: string;
 }
 
+type ApiResponse<T> = T | { data: T; message?: string };
+
 class OrderService {
-  createOrder(request: CreateOrderRequest): Promise<OrderResponse> {
+  createOrder(request: CreateOrderRequest): Promise<AxiosResponse<ApiResponse<OrderResponse>>> {
     return axios.post(API_BASE_URL, request, {
       headers: {
         Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -39,7 +42,7 @@ class OrderService {
     });
   }
 
-  getAllOrders(): Promise<OrderResponse[]> {
+  getAllOrders(): Promise<AxiosResponse<OrderResponse[]>> {
     return axios.get(API_BASE_URL, {
       headers: {
         Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -47,7 +50,7 @@ class OrderService {
     });
   }
 
-  getOrderById(id: number): Promise<OrderResponse> {
+  getOrderById(id: number): Promise<AxiosResponse<OrderResponse>> {
     return axios.get(`${API_BASE_URL}/${id}`, {
       headers: {
         Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -55,7 +58,7 @@ class OrderService {
     });
   }
 
-  getOrdersByUserId(userId: number): Promise<OrderResponse[]> {
+  getOrdersByUserId(userId: number): Promise<AxiosResponse<OrderResponse[]>> {
     return axios.get(`${API_BASE_URL}/user/${userId}`, {
       headers: {
         Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -63,7 +66,7 @@ class OrderService {
     });
   }
 
-  updateOrderStatus(id: number, status: string): Promise<OrderResponse> {
+  updateOrderStatus(id: number, status: string): Promise<AxiosResponse<ApiResponse<OrderResponse>>> {
     return axios.put(
       `${API_BASE_URL}/${id}/status`,
       { status },
@@ -75,7 +78,7 @@ class OrderService {
     );
   }
 
-  cancelOrder(id: number): Promise<OrderResponse> {
+  cancelOrder(id: number): Promise<AxiosResponse<ApiResponse<OrderResponse>>> {
     return axios.put(
       `${API_BASE_URL}/${id}/cancel`,
       {},

@@ -1,12 +1,12 @@
-import React, { useState } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { type Food } from "../services/foodService";
 import orderService, { type OrderResponse } from "../services/orderService";
 import paymentService from "../services/paymentService";
-import authService from "../services/authService";
 import "../styles/checkout.css";
 
 interface CheckoutProps {
   items: Food[];
+  userId: number;
   onSuccess: (order: OrderResponse) => void;
   onCancel: () => void;
 }
@@ -18,8 +18,13 @@ interface CheckoutFormData {
   paymentMethod: string;
 }
 
+function unwrapResponse<T>(value: T | { data: T }): T {
+  return "data" in (value as object) ? (value as { data: T }).data : (value as T);
+}
+
 export default function Checkout({
   items,
+  userId,
   onSuccess,
   onCancel,
 }: CheckoutProps) {
@@ -32,14 +37,13 @@ export default function Checkout({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const user = authService.getUser();
   const totalPrice = items.reduce(
     (sum, item) => sum + (item.price || 0) * (item.cartQuantity || 0),
     0
   );
 
   const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -48,7 +52,7 @@ export default function Checkout({
     }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
     if (!formData.deliveryAddress.trim()) {
@@ -72,7 +76,7 @@ export default function Checkout({
     try {
       // Create order
       const orderData = {
-        userId: user.id,
+        userId,
         items: items.map((item) => ({
           foodId: item.id,
           foodName: item.name,
@@ -85,19 +89,19 @@ export default function Checkout({
       };
 
       const orderResponse = await orderService.createOrder(orderData);
-      const order = orderResponse.data?.data || orderResponse.data;
+      const order = unwrapResponse(orderResponse.data);
 
       // Create payment
       const paymentData = {
         orderId: order.id,
-        userId: user.id,
+        userId,
         amount: totalPrice,
         paymentMethod: formData.paymentMethod,
         description: `Payment for order #${order.id}`,
       };
 
       const paymentResponse = await paymentService.createPayment(paymentData);
-      const payment = paymentResponse.data?.data || paymentResponse.data;
+      const payment = unwrapResponse(paymentResponse.data);
 
       // Process payment
       await paymentService.processPayment(payment.id);

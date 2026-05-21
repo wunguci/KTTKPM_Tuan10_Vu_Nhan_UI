@@ -1,4 +1,3 @@
-import React from "react";
 import { type Food } from "../services/foodService";
 import "../styles/cart.css";
 

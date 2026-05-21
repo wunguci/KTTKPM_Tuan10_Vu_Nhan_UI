@@ -1,4 +1,5 @@
-import axios from "axios";
+import type { AxiosResponse } from "axios";
+import axios from "./httpClient";
 
 const PAYMENT_API_BASE_URL = "http://localhost:8084/api/payments";
 const NOTIFICATION_API_BASE_URL = "http://localhost:8084/api/notifications";
@@ -34,6 +35,8 @@ export interface Notification {
   createdAt: string;
 }
 
+type ApiResponse<T> = T | { data: T; message?: string };
+
 const getAuthHeader = () => {
   return {
     Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -43,74 +46,74 @@ const getAuthHeader = () => {
 
 class PaymentService {
   // Payment methods
-  createPayment(request: PaymentRequest): Promise<PaymentResponse> {
+  createPayment(request: PaymentRequest): Promise<AxiosResponse<ApiResponse<PaymentResponse>>> {
     return axios.post(PAYMENT_API_BASE_URL, request, {
       headers: getAuthHeader(),
     });
   }
 
-  processPayment(paymentId: number): Promise<PaymentResponse> {
+  processPayment(paymentId: number): Promise<AxiosResponse<ApiResponse<PaymentResponse>>> {
     return axios.post(`${PAYMENT_API_BASE_URL}/${paymentId}/process`, {}, {
       headers: getAuthHeader(),
     });
   }
 
-  getPayment(paymentId: number): Promise<PaymentResponse> {
+  getPayment(paymentId: number): Promise<AxiosResponse<PaymentResponse>> {
     return axios.get(`${PAYMENT_API_BASE_URL}/${paymentId}`, {
       headers: getAuthHeader(),
     });
   }
 
-  getPaymentsByUserId(userId: number): Promise<PaymentResponse[]> {
+  getPaymentsByUserId(userId: number): Promise<AxiosResponse<PaymentResponse[]>> {
     return axios.get(`${PAYMENT_API_BASE_URL}/user/${userId}`, {
       headers: getAuthHeader(),
     });
   }
 
-  getPaymentsByOrderId(orderId: number): Promise<PaymentResponse[]> {
+  getPaymentsByOrderId(orderId: number): Promise<AxiosResponse<PaymentResponse[]>> {
     return axios.get(`${PAYMENT_API_BASE_URL}/order/${orderId}`, {
       headers: getAuthHeader(),
     });
   }
 
-  cancelPayment(paymentId: number): Promise<PaymentResponse> {
+  cancelPayment(paymentId: number): Promise<AxiosResponse<ApiResponse<PaymentResponse>>> {
     return axios.put(`${PAYMENT_API_BASE_URL}/${paymentId}/cancel`, {}, {
       headers: getAuthHeader(),
     });
   }
 
   // Notification methods
-  getNotificationsByUserId(userId: number): Promise<Notification[]> {
+  getNotificationsByUserId(userId: number): Promise<AxiosResponse<Notification[]>> {
     return axios.get(`${NOTIFICATION_API_BASE_URL}/user/${userId}`, {
       headers: getAuthHeader(),
     });
   }
 
-  getUnreadNotifications(userId: number): Promise<Notification[]> {
+  getUnreadNotifications(userId: number): Promise<AxiosResponse<Notification[]>> {
     return axios.get(`${NOTIFICATION_API_BASE_URL}/user/${userId}/unread`, {
       headers: getAuthHeader(),
     });
   }
 
-  getNotificationsByOrderId(orderId: number): Promise<Notification[]> {
+  getNotificationsByOrderId(orderId: number): Promise<AxiosResponse<Notification[]>> {
     return axios.get(`${NOTIFICATION_API_BASE_URL}/order/${orderId}`, {
       headers: getAuthHeader(),
     });
   }
 
-  getNotification(notificationId: number): Promise<Notification> {
+  getNotification(notificationId: number): Promise<AxiosResponse<Notification>> {
     return axios.get(`${NOTIFICATION_API_BASE_URL}/${notificationId}`, {
       headers: getAuthHeader(),
     });
   }
 
-  markAsRead(notificationId: number): Promise<Notification> {
+  markAsRead(notificationId: number): Promise<AxiosResponse<ApiResponse<Notification>>> {
     return axios.put(`${NOTIFICATION_API_BASE_URL}/${notificationId}/read`, {}, {
       headers: getAuthHeader(),
     });
   }
 
-  markAllAsRead(userId: number): Promise<void> {
+  markAllAsRead(userId: number): Promise<AxiosResponse<void>> {
     return axios.put(`${NOTIFICATION_API_BASE_URL}/user/${userId}/read-all`, {}, {
       headers: getAuthHeader(),
     });

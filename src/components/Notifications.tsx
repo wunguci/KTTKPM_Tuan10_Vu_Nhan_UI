@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import paymentService, {type Notification } from "../services/paymentService";
+import { useState, useEffect } from "react";
+import paymentService, { type Notification } from "../services/paymentService";
 import "../styles/notifications.css";
 
 interface NotificationsProps {
